@@ -6,5 +6,5 @@ dayjs.locale("pt-br");
 dayjs.extend(relativeTime);
 
 export const formatToNow = (dateString: string): string => {
-  return dayjs(dateString).toNow();
+  return dayjs(dateString).fromNow();
 };

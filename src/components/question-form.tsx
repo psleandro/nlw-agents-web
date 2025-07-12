@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
+import { useCreateQuestion } from "@/http/use-create-question";
 
 const createQuestionSchema = z.object({
   question: z
@@ -34,6 +35,8 @@ interface QuestionFormProps {
 }
 
 export function QuestionForm({ roomId }: QuestionFormProps) {
+  const { mutateAsync: createQuestion } = useCreateQuestion();
+
   const form = useForm<CreateQuestionFormData>({
     resolver: zodResolver(createQuestionSchema),
     defaultValues: {
@@ -41,10 +44,10 @@ export function QuestionForm({ roomId }: QuestionFormProps) {
     },
   });
 
-  function handleCreateQuestion(data: CreateQuestionFormData) {
-    // biome-ignore lint/suspicious/noConsole: dev
-    console.log(data, roomId);
-  }
+  const handleCreateQuestion = async ({ question }: CreateQuestionFormData) => {
+    await createQuestion({ roomId, question });
+    form.reset();
+  };
 
   return (
     <Card>
