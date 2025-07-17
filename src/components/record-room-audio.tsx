@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Pause, Radio } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,29 @@ type RoomParams = {
   roomId: string;
 };
 
+const intervalTimeInMs = 5000;
+
 export const RecordAudio = ({ roomId }: RoomParams) => {
   const [isRecording, setIsRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const intervalRef = useRef<NodeJS.Timeout>(null);
+  const roomTranscriptionTimeoutRef = useRef<NodeJS.Timeout>(null);
+
+  const queryClient = useQueryClient();
+
+  const revalidateRoomTranscriptions = (timeoutInMs = intervalTimeInMs) => {
+    if (roomTranscriptionTimeoutRef.current) {
+      clearTimeout(roomTranscriptionTimeoutRef.current);
+    }
+
+    roomTranscriptionTimeoutRef.current = setTimeout(() => {
+      roomTranscriptionTimeoutRef.current = null;
+
+      queryClient.invalidateQueries({
+        queryKey: ["room-transcription", roomId],
+      });
+    }, timeoutInMs);
+  };
 
   const uploadAudio = async (audio: Blob) => {
     const formData = new FormData();
@@ -25,6 +45,8 @@ export const RecordAudio = ({ roomId }: RoomParams) => {
       method: "POST",
       body: formData,
     });
+
+    revalidateRoomTranscriptions();
   };
 
   const createRecorderAudio = (audio: MediaStream) => {
@@ -39,19 +61,13 @@ export const RecordAudio = ({ roomId }: RoomParams) => {
       }
     };
 
-    recorder.current.onstart = () => {
-      setIsRecording(true);
-    };
-
-    recorder.current.onstop = () => {
-      setIsRecording(false);
-    };
-
     recorder.current.start();
   };
 
   const startRecording = async () => {
     try {
+      setIsRecording(true);
+
       const audio = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -66,7 +82,7 @@ export const RecordAudio = ({ roomId }: RoomParams) => {
         recorder.current?.stop();
 
         createRecorderAudio(audio);
-      }, 5000);
+      }, intervalTimeInMs);
     } catch (_error) {
       alert("Não foi possível iniciar a gravação!");
     }
@@ -80,6 +96,9 @@ export const RecordAudio = ({ roomId }: RoomParams) => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
     }
+
+    revalidateRoomTranscriptions(0);
+    setIsRecording(false);
   };
 
   return (
