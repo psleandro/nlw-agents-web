@@ -4,9 +4,10 @@ import type { RoomTranscription } from "./types/rooms";
 export const useRoomTranscription = (roomId: string | undefined) => {
   const { data, isLoading } = useQuery({
     queryKey: ["room-transcription", roomId],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const response = await fetch(
-        `http://localhost:8000/rooms/${roomId}/transcription`
+        `http://localhost:8000/rooms/${roomId}/transcription`,
+        { signal }
       );
 
       const rooms: RoomTranscription = await response.json();

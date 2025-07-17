@@ -4,8 +4,8 @@ import type { Room } from "./types/rooms";
 export const useRooms = () => {
   const { data, isLoading } = useQuery({
     queryKey: ["rooms"],
-    queryFn: async () => {
-      const response = await fetch("http://localhost:8000/rooms");
+    queryFn: async ({ signal }) => {
+      const response = await fetch("http://localhost:8000/rooms", { signal });
 
       const rooms: Room[] = await response.json();
 
