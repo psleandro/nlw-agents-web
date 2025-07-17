@@ -2,6 +2,7 @@ import { ArrowLeft, Radio } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { QuestionForm } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
+import { RoomDetails } from "@/components/room-details";
 import { Button } from "@/components/ui/button";
 
 type RoomParams = {
@@ -33,12 +34,10 @@ export const RoomDetailsPage = () => {
               </Button>
             </Link>
           </div>
-          <h1 className="mb-2 font-bold text-3xl text-foreground">
-            Sala de Perguntas
-          </h1>
-          <p className="text-muted-foreground">
-            Faça perguntas e receba respostas com IA
-          </p>
+        </div>
+
+        <div className="mb-8">
+          <RoomDetails roomId={params.roomId} />
         </div>
 
         <div className="mb-8">

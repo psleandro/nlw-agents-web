@@ -4,6 +4,7 @@ import type {
   CreateQuestionResponse,
   Question,
 } from "./types/questions";
+import type { Room } from "./types/rooms";
 
 export const useCreateQuestion = () => {
   const queryClient = useQueryClient();
@@ -39,6 +40,11 @@ export const useCreateQuestion = () => {
         (data: Question[] | undefined = []) => [newQuestion, ...data]
       );
 
+      queryClient.setQueryData(["rooms", roomId], (data: Room) => ({
+        ...data,
+        questionsCount: data.questionsCount + 1,
+      }));
+
       return { newQuestionId };
     },
     onError: (_, { roomId }, context) => {
@@ -48,10 +54,13 @@ export const useCreateQuestion = () => {
           (data: Question[] | undefined = []) =>
             data.filter((question) => question.id !== context.newQuestionId)
         );
+
+        queryClient.invalidateQueries({ queryKey: ["rooms", roomId] });
       }
     },
     onSuccess: (createdQuestion, { roomId }, context) => {
       queryClient.invalidateQueries({ queryKey: ["questions", roomId] });
+      queryClient.invalidateQueries({ queryKey: ["rooms", roomId] });
       queryClient.setQueryData(
         ["questions", roomId],
         (data: Question[] | undefined = []) =>
