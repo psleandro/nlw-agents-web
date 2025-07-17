@@ -12,3 +12,8 @@ export type CreateRoomRequest = {
 };
 
 export type CreateRoomResponse = Pick<Room, "id" | "name" | "createdAt">;
+
+export type RoomTranscription = {
+  roomId: string;
+  transcription: string;
+};
