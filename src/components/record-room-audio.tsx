@@ -1,5 +1,5 @@
+import { Pause, Radio } from "lucide-react";
 import { useRef, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const isRecordingSupported =
@@ -11,23 +11,17 @@ type RoomParams = {
   roomId: string;
 };
 
-export const RecordRoomAudioPage = () => {
-  const params = useParams<RoomParams>();
-
+export const RecordAudio = ({ roomId }: RoomParams) => {
   const [isRecording, setIsRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const intervalRef = useRef<NodeJS.Timeout>(null);
-
-  if (!params.roomId) {
-    return <Navigate replace to="/" />;
-  }
 
   const uploadAudio = async (audio: Blob) => {
     const formData = new FormData();
 
     formData.append("file", audio, "audio.webm");
 
-    await fetch(`http://localhost:8000/rooms/${params.roomId}/audio`, {
+    await fetch(`http://localhost:8000/rooms/${roomId}/audio`, {
       method: "POST",
       body: formData,
     });
@@ -58,10 +52,6 @@ export const RecordRoomAudioPage = () => {
 
   const startRecording = async () => {
     try {
-      if (!isRecordingSupported) {
-        return;
-      }
-
       const audio = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -93,13 +83,25 @@ export const RecordRoomAudioPage = () => {
   };
 
   return (
-    <div className="flex h-screen flex-col items-center justify-center gap-3">
+    <Button onClick={isRecording ? stopRecording : startRecording}>
       {isRecording ? (
-        <Button onClick={stopRecording}>Pausar áudio</Button>
+        <>
+          <Pause className="size-4" />
+          Pausar áudio
+        </>
       ) : (
-        <Button onClick={startRecording}>Gravar áudio</Button>
+        <>
+          <Radio className="size-4" />
+          Gravar áudio
+        </>
       )}
-      <p>{isRecording ? "Gravando...." : "Pausado"}</p>
-    </div>
+    </Button>
   );
 };
+
+export const RecordRoomAudio = (props: RoomParams) =>
+  isRecordingSupported ? (
+    <RecordAudio {...props} />
+  ) : (
+    <Button disabled>Gravar áudio</Button>
+  );

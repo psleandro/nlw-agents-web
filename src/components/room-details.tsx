@@ -8,6 +8,7 @@ import {
 import { useRoomById } from "@/http/use-room-by-id";
 import { useRoomTranscription } from "@/http/use-room-transcription";
 import { formatToNow } from "@/lib/date";
+import { RecordRoomAudio } from "./record-room-audio";
 import { Badge } from "./ui/badge";
 import { ScrollArea } from "./ui/scroll-area";
 import { Skeleton } from "./ui/skeleton";
@@ -21,8 +22,10 @@ const RoomDetailsHeader = ({ roomId }: RoomComponentProps) => {
 
   return (
     <CardHeader>
-      <CardTitle className="text-2xl">
+      <CardTitle className="flex flex-col-reverse gap-x-2 gap-y-4 text-2xl md:flex-row md:justify-between">
         {isLoading ? <Skeleton className="h-8 w-1/2" /> : room?.name}
+
+        <RecordRoomAudio roomId={roomId} />
       </CardTitle>
       <CardDescription>
         {isLoading ? <Skeleton className="h-5 w-full" /> : room?.description}
